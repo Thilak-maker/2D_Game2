@@ -281,7 +281,7 @@
       }
       railConflict = null;
       pressureChanges = result.pressures.map((pressure, index) => pressure - previousPressures[index]);
-      audio.play("move");
+      audio.play(result.pressures.some(pressure => pressure <= 30 || pressure >= 70) ? "invalid" : "move");
       if (result.outcome === "success") {
         renderGame();
         finishLevel(true);
@@ -488,7 +488,7 @@
       if (result.ok) {
         railConflict = null;
         pressureChanges = result.pressures.map((pressure, index) => pressure - previousPressures[index]);
-        audio.play("move");
+        audio.play(result.pressures.some(pressure => pressure <= 30 || pressure >= 70) ? "invalid" : "move");
         renderGame();
         if (result.outcome === "success") finishLevel(true);
         else if (result.outcome === "failure") finishLevel(false);
