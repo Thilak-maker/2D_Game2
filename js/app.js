@@ -446,7 +446,12 @@
 
   function setupOcean() {
     const canvas = document.getElementById("ocean");
+    if (!canvas) throw new Error("The ocean canvas element is missing.");
     const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      console.warn("The ocean canvas is unavailable; continuing without particle effects.");
+      return;
+    }
     const particles = [];
     const motionOff = () => reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
