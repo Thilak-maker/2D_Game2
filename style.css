@@ -177,6 +177,9 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan);
 .tank-value .pressure-change.falling { color: var(--blue); }
 .objective { color: #b1c8c8; font-size: 10px; line-height: 1.7; margin: 10px 0 0; }
 .objective b { color: var(--cyan); font-weight: 600; }
+.objective-checks { display: grid; gap: 5px; margin-top: 9px; }
+.objective-checks p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.objective-checks p.complete { color: var(--cyan); }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .stat-box { padding: 9px 10px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.055); }
 .stat-box span { display: block; color: var(--muted); font: 8px var(--mono); letter-spacing: .1em; text-transform: uppercase; }

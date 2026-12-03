@@ -117,6 +117,9 @@
     const [targetLow, targetHigh] = level.target;
     const score = calculateScore(level, engine.moves, engine.elapsedSeconds);
     const tideWarning = level.tide && !tide.closed && tide.remaining <= 3;
+    const pressureStable = engine.isStable();
+    const networkValid = engine.isValidLayout(engine.nodes);
+    const moveRequirementMet = engine.moves >= level.minMoves;
     const cells = [];
     for (let y = 0; y < level.height; y += 1) {
       for (let x = 0; x < level.width; x += 1) {
@@ -192,7 +195,14 @@
               <strong class="${tide.closed ? "closed" : tideWarning ? "closing" : ""}">${level.tide ? `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}` : "CLEAR"}</strong></div>
             ${level.tide ? `<div class="progress-track"><div class="progress-fill" style="width:${(tide.remaining / (tide.closed ? level.tide.closedSeconds : level.tide.openSeconds)) * 100}%"></div></div><p class="objective">Sealed rails: ${level.tide.columns.map(column => String.fromCharCode(65 + column)).join(", ")} · The cycle is predictable.</p>` : ""}
           </section>
-          <section class="panel-section"><div class="panel-label">Trial progress</div><p class="objective">${readSave().completed.includes(level.id) ? "This shelf has been stabilized. Improve your move count or continue exploring." : `Stabilize all tanks in at least ${level.minMoves} moves to open the next shelf.`}</p></section>
+          <section class="panel-section"><div class="panel-label">Trial objectives</div>
+            <div class="objective-checks">
+              <p class="${pressureStable ? "complete" : ""}">${pressureStable ? "✓" : "○"} All tanks in the ${targetLow}–${targetHigh} stable band</p>
+              <p class="${networkValid ? "complete" : ""}">${networkValid ? "✓" : "○"} Unique charges on every rail</p>
+              <p class="${moveRequirementMet ? "complete" : ""}">${moveRequirementMet ? "✓" : "○"} Minimum adjustments: ${level.minMoves}</p>
+            </div>
+            <p class="objective">${readSave().completed.includes(level.id) ? "This shelf has been stabilized. Improve your move count or continue exploring." : "Meet every listed condition to secure this shelf."}</p>
+          </section>
         </aside>
       </div>
     </section>`;
