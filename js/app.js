@@ -415,6 +415,7 @@
         reducedMotion = event.target.checked;
         localStorage.setItem("abyssal-motion", String(reducedMotion));
         document.documentElement.classList.toggle("reduced-motion", reducedMotion);
+        window.dispatchEvent(new Event("abyssal-motion-change"));
       }
     });
   }
@@ -566,6 +567,7 @@
     let width = 0;
     let height = 0;
     let frame = 0;
+    let frameRequest = null;
     function resize() {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
@@ -579,6 +581,7 @@
       }
     }
     function draw() {
+      frameRequest = null;
       frame += 1;
       ctx.clearRect(0, 0, width, height);
       particles.forEach(particle => {
@@ -593,9 +596,24 @@
         ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         ctx.fill();
       });
-      if (!motionOff()) requestAnimationFrame(draw);
+      if (!motionOff() && !document.hidden) frameRequest = requestAnimationFrame(draw);
+    }
+    function startAnimation() {
+      if (frameRequest === null && !motionOff() && !document.hidden) frameRequest = requestAnimationFrame(draw);
+    }
+    function stopAnimation() {
+      if (frameRequest !== null) window.cancelAnimationFrame(frameRequest);
+      frameRequest = null;
     }
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopAnimation();
+      else startAnimation();
+    });
+    window.addEventListener("abyssal-motion-change", () => {
+      if (motionOff()) stopAnimation();
+      else startAnimation();
+    });
     resize();
     draw();
   }
