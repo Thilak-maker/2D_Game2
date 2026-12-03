@@ -115,6 +115,7 @@
     const pressures = engine.pressures();
     const [targetLow, targetHigh] = level.target;
     const score = calculateScore(level, engine.moves, engine.elapsedSeconds);
+    const tideWarning = level.tide && !tide.closed && tide.remaining <= 3;
     const cells = [];
     for (let y = 0; y < level.height; y += 1) {
       for (let x = 0; x < level.width; x += 1) {
@@ -181,7 +182,7 @@
           </section>
           <section class="panel-section"><div class="panel-label">Tide barrier</div>
             <div class="tide-state"><span>${level.tide ? tide.closed ? "Rails sealed" : "Rails open" : "No active barrier"}</span>
-              <strong class="${tide.closed ? "closed" : ""}">${level.tide ? `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}` : "CLEAR"}</strong></div>
+              <strong class="${tide.closed ? "closed" : tideWarning ? "closing" : ""}">${level.tide ? `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}` : "CLEAR"}</strong></div>
             ${level.tide ? `<div class="progress-track"><div class="progress-fill" style="width:${(tide.remaining / (tide.closed ? level.tide.closedSeconds : level.tide.openSeconds)) * 100}%"></div></div><p class="objective">Sealed rails: ${level.tide.columns.map(column => String.fromCharCode(65 + column)).join(", ")} · The cycle is predictable.</p>` : ""}
           </section>
           <section class="panel-section"><div class="panel-label">Trial progress</div><p class="objective">${readSave().completed.includes(level.id) ? "This shelf has been stabilized. Improve your move count or continue exploring." : `Stabilize all tanks in at least ${level.minMoves} moves to open the next shelf.`}</p></section>
@@ -216,7 +217,11 @@
         if (score) score.textContent = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds).toLocaleString();
         const timer = app.querySelector(".tide-state strong");
         const tide = engine.tideState();
-        if (timer && currentLevel.tide) timer.textContent = `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}`;
+        if (timer && currentLevel.tide) {
+          timer.textContent = `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}`;
+          timer.classList.toggle("closed", tide.closed);
+          timer.classList.toggle("closing", !tide.closed && tide.remaining <= 3);
+        }
         const progress = app.querySelector(".progress-fill");
         if (progress && currentLevel.tide) progress.style.width = `${(tide.remaining / (tide.closed ? currentLevel.tide.closedSeconds : currentLevel.tide.openSeconds)) * 100}%`;
       }
@@ -238,7 +243,9 @@
     const node = engine.getNodeAt(x, y);
     if (engine.selectedId && engine.selectedId !== (node && node.id)) {
       const movingNode = engine.getNode(engine.selectedId);
-      const closed = engine.tideState().closed && engine.tideState().columns.includes(x);
+      engine.updateClock();
+      const tide = engine.tideState();
+      const closed = tide.closed && tide.columns.includes(x);
       const result = engine.move(engine.selectedId, x, y, { barrierClosed: closed });
       if (!result.ok) {
         markRailConflict(movingNode, x, result.reason);
@@ -445,6 +452,7 @@
       const delta = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] }[key];
       const x = node.x + delta[0];
       const y = node.y + delta[1];
+      engine.updateClock();
       const tide = engine.tideState();
       const result = engine.move(node.id, x, y, { barrierClosed: tide.closed && tide.columns.includes(x) });
       if (result.ok) {
