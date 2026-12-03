@@ -172,6 +172,9 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan);
 .tank-value small { display: block; margin-top: 3px; font-size: 7px; color: var(--muted); }
 .tank-value.warning small { color: var(--gold); }
 .tank-value.critical small { color: var(--coral); }
+.tank-value .pressure-change { display: inline; margin: 0 0 0 3px; font-size: 7px; color: var(--muted); }
+.tank-value .pressure-change.rising { color: var(--coral); }
+.tank-value .pressure-change.falling { color: var(--blue); }
 .objective { color: #b1c8c8; font-size: 10px; line-height: 1.7; margin: 10px 0 0; }
 .objective b { color: var(--cyan); font-weight: 600; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }

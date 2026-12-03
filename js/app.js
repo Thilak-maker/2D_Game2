@@ -12,6 +12,7 @@
   let dragStart = null;
   let ignoreNextCellClick = false;
   let railConflict = null;
+  let pressureChanges = null;
   let reducedMotion = localStorage.getItem("abyssal-motion") === "true";
 
   function readSave() {
@@ -174,9 +175,11 @@
               const isCritical = !engine.isSafePressure(pressure);
               const state = isCritical ? "CRITICAL" : isSafe ? "STABLE" : "WARNING";
               const stateClass = isCritical ? "critical" : isSafe ? "stable" : "warning";
+              const change = pressureChanges && pressureChanges[index];
+              const changeLabel = change === undefined ? "" : ` <small class="pressure-change ${change > 0 ? "rising" : change < 0 ? "falling" : ""}">${change > 0 ? "+" : ""}${change}</small>`;
               return `<div class="tank-row"><span class="tank-name">TANK ${String.fromCharCode(65 + index)}</span>
                 <div class="tank-track" role="img" aria-label="Rail ${String.fromCharCode(65 + index)} pressure ${pressure}, ${state.toLowerCase()}"><div class="tank-fill ${stateClass}" style="width:${Math.max(3, Math.min(100, pressure))}%"></div></div>
-                <span class="tank-value ${stateClass}">${pressure}<small>${state}</small></span></div>`;
+                <span class="tank-value ${stateClass}">${pressure}${changeLabel}<small>${state}</small></span></div>`;
             }).join("")}</div>
             <p class="objective">Balance every tank into <b>${targetLow}–${targetHigh}</b>. Charge 1 pulls pressure down; charge 3 pushes it up. Three nodes overload a rail.</p>
           </section>
@@ -250,6 +253,7 @@
       engine.updateClock();
       const tide = engine.tideState();
       const closed = tide.closed && tide.columns.includes(x);
+      const previousPressures = engine.pressures();
       const result = engine.move(engine.selectedId, x, y, { barrierClosed: closed });
       if (!result.ok) {
         markRailConflict(movingNode, x, result.reason);
@@ -259,6 +263,7 @@
         return;
       }
       railConflict = null;
+      pressureChanges = result.pressures.map((pressure, index) => pressure - previousPressures[index]);
       audio.play("move");
       if (result.outcome === "success") {
         renderGame();
@@ -286,6 +291,7 @@
     currentLevel = levels.find(level => level.id === id);
     if (!currentLevel || id > readSave().unlocked) return;
     railConflict = null;
+    pressureChanges = null;
     engine = new Engine(currentLevel);
     renderGame();
   }
@@ -430,6 +436,7 @@
       if (audio.enabled) audio.play("tap");
     }
     else if (action === "undo" && engine && engine.undo()) {
+      pressureChanges = null;
       audio.play("tap");
       renderGame();
     } else if (action === "restart") restartLevel();
@@ -458,9 +465,11 @@
       const y = node.y + delta[1];
       engine.updateClock();
       const tide = engine.tideState();
+      const previousPressures = engine.pressures();
       const result = engine.move(node.id, x, y, { barrierClosed: tide.closed && tide.columns.includes(x) });
       if (result.ok) {
         railConflict = null;
+        pressureChanges = result.pressures.map((pressure, index) => pressure - previousPressures[index]);
         audio.play("move");
         renderGame();
         if (result.outcome === "success") finishLevel(true);
