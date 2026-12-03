@@ -102,6 +102,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan);
 .level-number { font: 10px var(--mono); color: var(--cyan); letter-spacing: .13em; }
 .level-card h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .04em; }
 .level-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.level-card .level-best { margin-top: 9px; color: var(--cyan); font: 8px var(--mono); letter-spacing: .05em; }
 .level-card .card-status { float: right; color: var(--gold); font: 9px var(--mono); }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
 .game-head { margin: 5px 0 17px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
