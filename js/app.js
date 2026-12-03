@@ -11,6 +11,7 @@
   let clockTimer = null;
   let dragStart = null;
   let ignoreNextCellClick = false;
+  let railConflict = null;
   let reducedMotion = localStorage.getItem("abyssal-motion") === "true";
 
   function readSave() {
@@ -120,13 +121,16 @@
         const node = engine.getNodeAt(x, y);
         const closed = tide.closed && tide.columns.includes(x);
         const isSelected = node && node.id === engine.selectedId;
+        const isConflicting = node && railConflict && node.charge === railConflict.charge &&
+          (node.x === railConflict.column || node.id === engine.selectedId);
         const canTarget = selected && !node && Math.abs(selected.x - x) + Math.abs(selected.y - y) === 1;
         const prospective = selected && canTarget ? engine.canMove(selected, x, y, { barrierClosed: closed }).ok : false;
         const classNames = ["cell", isSelected ? "selected" : "", closed ? "blocked" : "",
+          railConflict && railConflict.column === x ? "conflict-rail" : "",
           prospective ? "valid-target" : canTarget ? "invalid-target" : ""].filter(Boolean).join(" ");
-        cells.push(`<button class="${classNames}" data-cell="${x},${y}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}` : ""}${closed ? ", tide barrier closed" : ""}" ${closed ? "aria-disabled=\"true\"" : ""}>
+        cells.push(`<button class="${classNames}" data-cell="${x},${y}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}${isConflicting ? ", conflicting charge" : ""}` : ""}${closed ? ", tide barrier closed" : ""}" ${closed ? "aria-disabled=\"true\"" : ""}>
           <span class="cell-reef" aria-hidden="true"></span>
-          ${node ? `<span class="node charge-${node.charge} ${isSelected ? "selected-node" : ""}" aria-hidden="true">${node.charge}</span>` : ""}
+          ${node ? `<span class="node charge-${node.charge} ${isSelected ? "selected-node" : ""} ${isConflicting ? "conflict-node" : ""}" aria-hidden="true">${node.charge}</span>` : ""}
         </button>`);
       }
     }
@@ -144,7 +148,7 @@
       <div class="game-layout">
         <div>
           <div class="game-card">
-            <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label" aria-label="Rail ${String.fromCharCode(65 + x)} connects to tank ${String.fromCharCode(65 + x)}"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}<span class="rail-connection" aria-hidden="true">↕ TANK ${String.fromCharCode(65 + x)}</span></div>`).join("")}</div>
+            <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label ${railConflict && railConflict.column === x ? "conflict-rail" : ""}" aria-label="Rail ${String.fromCharCode(65 + x)} connects to tank ${String.fromCharCode(65 + x)}"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}<span class="rail-connection" aria-hidden="true">↕ TANK ${String.fromCharCode(65 + x)}</span></div>`).join("")}</div>
             <div class="reef-grid" style="--rail-count:${level.width}" role="group" aria-label="Interactive reef grid, ${level.width} rails by ${level.height} cells">${cells.join("")}</div>
             <div class="grid-hint"><span>${selected ? `<strong>Charge ${selected.charge} selected</strong> · Choose an adjacent cell` : "Select a pressure node, then choose an adjacent cell"}</span><span>← → ↑ ↓</span></div>
             <div class="charge-legend" aria-label="Node charge key">
@@ -233,13 +237,17 @@
     const [x, y] = cell.dataset.cell.split(",").map(Number);
     const node = engine.getNodeAt(x, y);
     if (engine.selectedId && engine.selectedId !== (node && node.id)) {
+      const movingNode = engine.getNode(engine.selectedId);
       const closed = engine.tideState().closed && engine.tideState().columns.includes(x);
       const result = engine.move(engine.selectedId, x, y, { barrierClosed: closed });
       if (!result.ok) {
+        markRailConflict(movingNode, x, result.reason);
         audio.play("invalid");
+        renderGame();
         showToast(result.reason);
         return;
       }
+      railConflict = null;
       audio.play("move");
       if (result.outcome === "success") {
         renderGame();
@@ -259,9 +267,14 @@
     }
   }
 
+  function markRailConflict(node, column, reason) {
+    if (node && reason.includes("identical charges")) railConflict = { column, charge: node.charge };
+  }
+
   function beginLevel(id) {
     currentLevel = levels.find(level => level.id === id);
     if (!currentLevel || id > readSave().unlocked) return;
+    railConflict = null;
     engine = new Engine(currentLevel);
     renderGame();
   }
@@ -435,11 +448,16 @@
       const tide = engine.tideState();
       const result = engine.move(node.id, x, y, { barrierClosed: tide.closed && tide.columns.includes(x) });
       if (result.ok) {
+        railConflict = null;
         audio.play("move");
         renderGame();
         if (result.outcome === "success") finishLevel(true);
         else if (result.outcome === "failure") finishLevel(false);
-      } else showToast(result.reason);
+      } else {
+        markRailConflict(node, x, result.reason);
+        renderGame();
+        showToast(result.reason);
+      }
     }
   });
 
