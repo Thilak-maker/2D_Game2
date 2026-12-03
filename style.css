@@ -147,6 +147,12 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan);
 @keyframes node-pulse { 50% { transform: scale(1.09); box-shadow: 0 0 26px rgba(119, 240, 226, .7); } }
 .grid-hint { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 10px; line-height: 1.5; margin-top: 12px; }
 .grid-hint strong { color: var(--cyan); font-weight: 600; }
+.charge-legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 12px; color: var(--muted); font: 8px var(--mono); letter-spacing: .06em; }
+.charge-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.charge-swatch { width: 17px; height: 17px; display: inline-grid; place-items: center; border: 1px solid; border-radius: 50%; font-style: normal; font-size: 9px; }
+.charge-swatch.charge-1 { color: #77e9db; }
+.charge-swatch.charge-2 { color: #86caff; }
+.charge-swatch.charge-3 { color: #c3a5ff; }
 .side-panel { padding: 17px; }
 .panel-section + .panel-section { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 15px; }
 .panel-label { color: var(--muted); font: 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; }

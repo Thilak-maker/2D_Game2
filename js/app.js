@@ -147,6 +147,11 @@
             <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label" aria-label="Rail ${String.fromCharCode(65 + x)} connects to tank ${String.fromCharCode(65 + x)}"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}<span class="rail-connection" aria-hidden="true">↕ TANK ${String.fromCharCode(65 + x)}</span></div>`).join("")}</div>
             <div class="reef-grid" style="--rail-count:${level.width}" role="group" aria-label="Interactive reef grid, ${level.width} rails by ${level.height} cells">${cells.join("")}</div>
             <div class="grid-hint"><span>${selected ? `<strong>Charge ${selected.charge} selected</strong> · Choose an adjacent cell` : "Select a pressure node, then choose an adjacent cell"}</span><span>← → ↑ ↓</span></div>
+            <div class="charge-legend" aria-label="Node charge key">
+              <span><i class="charge-swatch charge-1">1</i>Draw</span>
+              <span><i class="charge-swatch charge-2">2</i>Neutral</span>
+              <span><i class="charge-swatch charge-3">3</i>Push</span>
+            </div>
           </div>
           <div class="game-footer">
             <div class="button-row"><button class="button small subtle" data-action="levels">All trials</button><button class="button small subtle" data-action="howto">Rules</button></div>
