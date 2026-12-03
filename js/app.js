@@ -13,6 +13,7 @@
   let ignoreNextCellClick = false;
   let railConflict = null;
   let pressureChanges = null;
+  let invalidAttempts = 0;
   let reducedMotion = localStorage.getItem("abyssal-motion") === "true";
 
   function readSave() {
@@ -120,7 +121,7 @@
     const selected = engine.selectedId ? engine.getNode(engine.selectedId) : null;
     const pressures = engine.pressures();
     const [targetLow, targetHigh] = level.target;
-    const score = calculateScore(level, engine.moves, engine.elapsedSeconds);
+    const score = calculateScore(level, engine.moves, engine.elapsedSeconds, invalidAttempts);
     const tideWarning = level.tide && !tide.closed && tide.remaining <= 3;
     const pressureStable = engine.isStable();
     const networkValid = engine.isValidLayout(engine.nodes);
@@ -192,7 +193,7 @@
             <p class="objective">Balance every tank into <b>${targetLow}–${targetHigh}</b>. Charge 1 pulls pressure down; charge 3 pushes it up. Three nodes overload a rail.</p>
           </section>
           <section class="panel-section"><div class="panel-label">Dive telemetry</div>
-            <div class="stat-grid"><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Elapsed</span><strong class="clock">${formatTime(engine.elapsedSeconds)}</strong></div></div>
+            <div class="stat-grid"><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Elapsed</span><strong class="clock">${formatTime(engine.elapsedSeconds)}</strong></div><div class="stat-box"><span>Invalid attempts</span><strong>${invalidAttempts}</strong></div></div>
             <div class="stat-box score-stat"><span>Current score</span><strong class="score">${score.toLocaleString()}</strong></div>
           </section>
           <section class="panel-section"><div class="panel-label">Tide barrier</div>
@@ -220,8 +221,8 @@
     return `${String(mins).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
-  function calculateScore(level, moves, elapsedSeconds) {
-    return Math.max(100, 1000 - Math.max(0, moves - level.minMoves) * 100 - Math.floor(elapsedSeconds / 10) * 10);
+  function calculateScore(level, moves, elapsedSeconds, mistakes = 0) {
+    return Math.max(100, 1000 - Math.max(0, moves - level.minMoves) * 100 - Math.floor(elapsedSeconds / 10) * 10 - mistakes * 25);
   }
 
   function startClock() {
@@ -236,7 +237,7 @@
         const clock = app.querySelector(".clock");
         if (clock) clock.textContent = formatTime(engine.elapsedSeconds);
         const score = app.querySelector(".score");
-        if (score) score.textContent = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds).toLocaleString();
+        if (score) score.textContent = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds, invalidAttempts).toLocaleString();
         const timer = app.querySelector(".tide-state strong");
         const tide = engine.tideState();
         if (timer && currentLevel.tide) {
@@ -271,6 +272,7 @@
       const previousPressures = engine.pressures();
       const result = engine.move(engine.selectedId, x, y, { barrierClosed: closed });
       if (!result.ok) {
+        invalidAttempts += 1;
         markRailConflict(movingNode, x, result.reason);
         audio.play("invalid");
         renderGame();
@@ -307,6 +309,7 @@
     if (!currentLevel || id > readSave().unlocked) return;
     railConflict = null;
     pressureChanges = null;
+    invalidAttempts = 0;
     engine = new Engine(currentLevel);
     renderGame();
   }
@@ -330,14 +333,14 @@
     if (!save.completed.includes(currentLevel.id)) save.completed.push(currentLevel.id);
     const existing = Number(save.bestMoves[currentLevel.id]) || Infinity;
     save.bestMoves[currentLevel.id] = Math.min(existing, engine.moves);
-    const score = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds);
+    const score = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds, invalidAttempts);
     save.bestScore[currentLevel.id] = Math.max(Number(save.bestScore[currentLevel.id]) || 0, score);
     save.unlocked = Math.max(save.unlocked, Math.min(levels.length, currentLevel.id + 1));
     writeSave(save);
     audio.play("win");
     showModal(`<div class="completion-mark">✓</div><div class="eyebrow">Network stabilized</div><h2>${escapeHtml(currentLevel.name)} secured</h2>
       <p>Every tank is within its stable band. The reef can breathe again.</p>
-      <div class="stat-grid"><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Time</span><strong>${formatTime(engine.elapsedSeconds)}</strong></div></div>
+      <div class="stat-grid"><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Time</span><strong>${formatTime(engine.elapsedSeconds)}</strong></div><div class="stat-box"><span>Invalid attempts</span><strong>${invalidAttempts}</strong></div></div>
       <div class="stat-box" style="margin-top:10px"><span>Dive score</span><strong>${score.toLocaleString()}</strong></div>
       <div class="modal-actions"><button class="button subtle" data-modal-action="levels">All trials</button>
       ${currentLevel.id < levels.length ? `<button class="button primary" data-modal-action="next">Next shelf ↗</button>` : `<button class="button primary" data-modal-action="home">Return to base</button>`}</div>`);
@@ -490,6 +493,7 @@
         if (result.outcome === "success") finishLevel(true);
         else if (result.outcome === "failure") finishLevel(false);
       } else {
+        invalidAttempts += 1;
         markRailConflict(node, x, result.reason);
         renderGame();
         showToast(result.reason);
