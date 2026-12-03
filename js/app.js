@@ -362,6 +362,12 @@
     const wrapper = document.createElement("div");
     wrapper.className = "modal-backdrop";
     wrapper.innerHTML = `<section class="modal-card ${extraClass}" role="dialog" aria-modal="true">${content}</section>`;
+    const dialog = wrapper.querySelector(".modal-card");
+    const heading = dialog.querySelector("h2");
+    if (heading) {
+      heading.id = "modal-title";
+      dialog.setAttribute("aria-labelledby", heading.id);
+    }
     wrapper.addEventListener("click", event => {
       if (event.target === wrapper) {
         if (engine && engine.pausedAt) resumeGame();
