@@ -68,6 +68,7 @@
 
   function renderHome() {
     screen = "home";
+    clearDragState();
     stopClock();
     app.innerHTML = `${header()}<section class="main-content">
       <div class="hero">
@@ -92,6 +93,7 @@
 
   function renderLevels() {
     screen = "levels";
+    clearDragState();
     stopClock();
     const save = readSave();
     app.innerHTML = `${header()}<section class="main-content">
@@ -256,6 +258,11 @@
     clockTimer = null;
   }
 
+  function clearDragState() {
+    dragStart = null;
+    ignoreNextCellClick = false;
+  }
+
   function onCell(cell) {
     if (ignoreNextCellClick) {
       ignoreNextCellClick = false;
@@ -307,6 +314,7 @@
   function beginLevel(id) {
     currentLevel = levels.find(level => level.id === id);
     if (!currentLevel || id > readSave().unlocked) return;
+    clearDragState();
     railConflict = null;
     pressureChanges = null;
     invalidAttempts = 0;
@@ -315,6 +323,7 @@
   }
 
   function finishLevel(success) {
+    clearDragState();
     stopClock();
     if (!success) {
       audio.play("invalid");
@@ -404,6 +413,7 @@
 
   function pauseGame() {
     if (!engine || engine.pausedAt || engine.outcome) return;
+    clearDragState();
     engine.togglePause();
     stopClock();
     showModal(`<div class="eyebrow">Dive paused</div><h2>Take a breath</h2><p>Your current shelf and pressure network are held in place.</p>
@@ -429,6 +439,7 @@
 
   function restartLevel() {
     if (!engine || !currentLevel) return;
+    clearDragState();
     showModal(`<div class="eyebrow">Reset reef trial</div><h2>Restart this shelf?</h2><p>Your current layout and move history will be cleared.</p>
       <div class="modal-actions"><button class="button subtle" data-modal-action="resume">Keep playing</button><button class="button danger" data-modal-action="retry">Restart trial</button></div>`);
   }
