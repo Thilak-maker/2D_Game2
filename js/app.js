@@ -113,6 +113,7 @@
     const selected = engine.selectedId ? engine.getNode(engine.selectedId) : null;
     const pressures = engine.pressures();
     const [targetLow, targetHigh] = level.target;
+    const score = calculateScore(level, engine.moves, engine.elapsedSeconds);
     const cells = [];
     for (let y = 0; y < level.height; y += 1) {
       for (let x = 0; x < level.width; x += 1) {
@@ -164,6 +165,7 @@
           </section>
           <section class="panel-section"><div class="panel-label">Dive telemetry</div>
             <div class="stat-grid"><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Elapsed</span><strong class="clock">${formatTime(engine.elapsedSeconds)}</strong></div></div>
+            <div class="stat-box score-stat"><span>Current score</span><strong class="score">${score.toLocaleString()}</strong></div>
           </section>
           <section class="panel-section"><div class="panel-label">Tide barrier</div>
             <div class="tide-state"><span>${level.tide ? tide.closed ? "Rails sealed" : "Rails open" : "No active barrier"}</span>
@@ -183,6 +185,10 @@
     return `${String(mins).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
+  function calculateScore(level, moves, elapsedSeconds) {
+    return Math.max(100, 1000 - Math.max(0, moves - level.minMoves) * 100 - Math.floor(elapsedSeconds / 10) * 10);
+  }
+
   function startClock() {
     stopClock();
     clockTimer = window.setInterval(() => {
@@ -194,6 +200,8 @@
       else {
         const clock = app.querySelector(".clock");
         if (clock) clock.textContent = formatTime(engine.elapsedSeconds);
+        const score = app.querySelector(".score");
+        if (score) score.textContent = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds).toLocaleString();
         const timer = app.querySelector(".tide-state strong");
         const tide = engine.tideState();
         if (timer && currentLevel.tide) timer.textContent = `${tide.remaining}s ${tide.closed ? "TO OPEN" : "TO SEAL"}`;
@@ -264,7 +272,7 @@
     if (!save.completed.includes(currentLevel.id)) save.completed.push(currentLevel.id);
     const existing = Number(save.bestMoves[currentLevel.id]) || Infinity;
     save.bestMoves[currentLevel.id] = Math.min(existing, engine.moves);
-    const score = Math.max(100, 1000 - Math.max(0, engine.moves - currentLevel.minMoves) * 100 - Math.floor(engine.elapsedSeconds / 10) * 10);
+    const score = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds);
     save.bestScore[currentLevel.id] = Math.max(Number(save.bestScore[currentLevel.id]) || 0, score);
     save.unlocked = Math.max(save.unlocked, Math.min(levels.length, currentLevel.id + 1));
     writeSave(save);
