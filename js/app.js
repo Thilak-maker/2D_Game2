@@ -74,6 +74,7 @@
         <div class="button-row">
           <button class="button primary" data-action="play">Begin descent <span aria-hidden="true">↗</span></button>
           <button class="button" data-action="continue">Continue</button>
+          <button class="button subtle" data-action="sound" aria-pressed="${audio.enabled}">Sound: ${audio.enabled ? "On" : "Off"}</button>
           <button class="button subtle" data-action="howto">How to play</button>
           <button class="button subtle" data-action="credits">Credits</button>
         </div>
@@ -377,6 +378,12 @@
     } else if (action === "howto") showHowTo();
     else if (action === "credits") showCredits();
     else if (action === "settings") showSettings();
+    else if (action === "sound") {
+      audio.setEnabled(!audio.enabled);
+      button.setAttribute("aria-pressed", String(audio.enabled));
+      button.textContent = `Sound: ${audio.enabled ? "On" : "Off"}`;
+      if (audio.enabled) audio.play("tap");
+    }
     else if (action === "undo" && engine && engine.undo()) {
       audio.play("tap");
       renderGame();
