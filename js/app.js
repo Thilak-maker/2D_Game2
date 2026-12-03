@@ -144,8 +144,8 @@
       <div class="game-layout">
         <div>
           <div class="game-card">
-            <div class="rail-labels">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}</div>`).join("")}</div>
-            <div class="reef-grid" role="group" aria-label="Interactive reef grid">${cells.join("")}</div>
+            <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}</div>`).join("")}</div>
+            <div class="reef-grid" style="--rail-count:${level.width}" role="group" aria-label="Interactive reef grid, ${level.width} rails by ${level.height} cells">${cells.join("")}</div>
             <div class="grid-hint"><span>${selected ? `<strong>Charge ${selected.charge} selected</strong> · Choose an adjacent cell` : "Select a pressure node, then choose an adjacent cell"}</span><span>← → ↑ ↓</span></div>
           </div>
           <div class="game-footer">
