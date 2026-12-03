@@ -124,12 +124,16 @@
         const isSelected = node && node.id === engine.selectedId;
         const isConflicting = node && railConflict && node.charge === railConflict.charge &&
           (node.x === railConflict.column || node.id === engine.selectedId);
-        const canTarget = selected && !node && Math.abs(selected.x - x) + Math.abs(selected.y - y) === 1;
-        const prospective = selected && canTarget ? engine.canMove(selected, x, y, { barrierClosed: closed }).ok : false;
+        const canTarget = selected && (!node || node.id !== selected.id) &&
+          Math.abs(selected.x - x) + Math.abs(selected.y - y) === 1;
+        const validation = selected && canTarget ? engine.canMove(selected, x, y, { barrierClosed: closed }) : null;
+        const prospective = validation && validation.ok;
+        const invalidReason = validation && !validation.ok ? validation.reason : "";
         const classNames = ["cell", isSelected ? "selected" : "", closed ? "blocked" : "",
           railConflict && railConflict.column === x ? "conflict-rail" : "",
           prospective ? "valid-target" : canTarget ? "invalid-target" : ""].filter(Boolean).join(" ");
-        cells.push(`<button class="${classNames}" data-cell="${x},${y}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}${isConflicting ? ", conflicting charge" : ""}` : ""}${closed ? ", tide barrier closed" : ""}" ${closed && !node ? "aria-disabled=\"true\"" : ""}>
+        const moveLabel = canTarget ? prospective ? ", valid adjustment target" : `, invalid target: ${escapeHtml(invalidReason)}` : "";
+        cells.push(`<button class="${classNames}" data-cell="${x},${y}" title="${escapeHtml(invalidReason)}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}${isConflicting ? ", conflicting charge" : ""}` : ""}${closed ? ", tide barrier closed" : ""}${moveLabel}" ${closed && !node ? "aria-disabled=\"true\"" : ""}>
           <span class="cell-reef" aria-hidden="true"></span>
           ${node ? `<span class="node charge-${node.charge} ${isSelected ? "selected-node" : ""} ${isConflicting ? "conflict-node" : ""}" aria-hidden="true">${node.charge}</span>` : ""}
         </button>`);
