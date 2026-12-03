@@ -101,9 +101,11 @@
         const done = save.completed.includes(level.id);
         const bestMoves = Number(save.bestMoves[level.id]);
         const bestScore = Number(save.bestScore[level.id]);
+        const tideProfile = level.tide ? `${level.tide.openSeconds}s open / ${level.tide.closedSeconds}s sealed` : "calm tide";
         return `<button class="level-card" data-action="level" data-level="${level.id}" ${unlocked ? "" : "disabled"}>
           <span class="level-number">TRIAL 0${level.id}</span><span class="card-status">${done ? "STABLE ✓" : unlocked ? level.difficulty : "LOCKED"}</span>
           <h3>${escapeHtml(level.name)}</h3><p>${escapeHtml(level.region)}</p>
+          <p class="level-profile">${level.nodes.length} nodes · ${tideProfile}</p>
           ${done ? `<p class="level-best">BEST ${Number.isFinite(bestMoves) ? `${bestMoves} MOVES` : ""}${Number.isFinite(bestScore) ? ` · ${bestScore.toLocaleString()} PTS` : ""}</p>` : ""}</button>`;
       }).join("")}</div>
       <p class="footer-note">Select an unlocked shelf to begin // ${save.completed.length} of ${levels.length} stabilized</p>
