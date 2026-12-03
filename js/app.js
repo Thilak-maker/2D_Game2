@@ -129,7 +129,7 @@
         const classNames = ["cell", isSelected ? "selected" : "", closed ? "blocked" : "",
           railConflict && railConflict.column === x ? "conflict-rail" : "",
           prospective ? "valid-target" : canTarget ? "invalid-target" : ""].filter(Boolean).join(" ");
-        cells.push(`<button class="${classNames}" data-cell="${x},${y}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}${isConflicting ? ", conflicting charge" : ""}` : ""}${closed ? ", tide barrier closed" : ""}" ${closed ? "aria-disabled=\"true\"" : ""}>
+        cells.push(`<button class="${classNames}" data-cell="${x},${y}" aria-label="Rail ${String.fromCharCode(65 + x)}, cell ${y + 1}${node ? `, charge ${node.charge}${isConflicting ? ", conflicting charge" : ""}` : ""}${closed ? ", tide barrier closed" : ""}" ${closed && !node ? "aria-disabled=\"true\"" : ""}>
           <span class="cell-reef" aria-hidden="true"></span>
           ${node ? `<span class="node charge-${node.charge} ${isSelected ? "selected-node" : ""} ${isConflicting ? "conflict-node" : ""}" aria-hidden="true">${node.charge}</span>` : ""}
         </button>`);
