@@ -327,6 +327,7 @@
     stopClock();
     if (!success) {
       audio.play("invalid");
+      const score = calculateScore(currentLevel, engine.moves, engine.elapsedSeconds, invalidAttempts);
       const breaches = engine.pressures()
         .map((pressure, index) => ({ rail: String.fromCharCode(65 + index), pressure }))
         .filter(item => !engine.isSafePressure(item.pressure))
@@ -334,6 +335,7 @@
         .join(" · ");
       showModal(`<div class="completion-mark">!</div><div class="eyebrow">Pressure breach</div><h2>Tank safety limit exceeded</h2>
         <p>${escapeHtml(breaches)}. Recover the move and reroute the current, or restart the trial.</p>
+        <div class="stat-grid"><div class="stat-box"><span>Final score</span><strong>${score.toLocaleString()}</strong></div><div class="stat-box"><span>Moves</span><strong>${engine.moves}</strong></div><div class="stat-box"><span>Time</span><strong>${formatTime(engine.elapsedSeconds)}</strong></div><div class="stat-box"><span>Invalid attempts</span><strong>${invalidAttempts}</strong></div></div>
         <div class="modal-actions"><button class="button subtle" data-modal-action="levels">Leave trial</button>
         <button class="button" data-modal-action="retry">Restart</button><button class="button primary" data-modal-action="recover">Undo &amp; recover</button></div>`, "failure");
       return;
