@@ -144,7 +144,7 @@
       <div class="game-layout">
         <div>
           <div class="game-card">
-            <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}</div>`).join("")}</div>
+            <div class="rail-labels" style="--rail-count:${level.width}">${Array.from({ length: level.width }, (_, x) => `<div class="rail-label" aria-label="Rail ${String.fromCharCode(65 + x)} connects to tank ${String.fromCharCode(65 + x)}"><i class="rail-dot" style="${tide.closed && tide.columns.includes(x) ? "background:var(--coral)" : ""}"></i>RAIL ${String.fromCharCode(65 + x)}<span class="rail-connection" aria-hidden="true">↕ TANK ${String.fromCharCode(65 + x)}</span></div>`).join("")}</div>
             <div class="reef-grid" style="--rail-count:${level.width}" role="group" aria-label="Interactive reef grid, ${level.width} rails by ${level.height} cells">${cells.join("")}</div>
             <div class="grid-hint"><span>${selected ? `<strong>Charge ${selected.charge} selected</strong> · Choose an adjacent cell` : "Select a pressure node, then choose an adjacent cell"}</span><span>← → ↑ ↓</span></div>
           </div>
@@ -157,7 +157,7 @@
           <section class="panel-section"><div class="panel-label">Tank pressure // rail</div>
             <div class="tank-list">${pressures.map((pressure, index) => {
               const isSafe = pressure >= targetLow && pressure <= targetHigh;
-              return `<div class="tank-row"><span class="tank-name">${String.fromCharCode(65 + index)}</span>
+              return `<div class="tank-row"><span class="tank-name">TANK ${String.fromCharCode(65 + index)}</span>
                 <div class="tank-track" aria-label="Rail ${String.fromCharCode(65 + index)} pressure ${pressure}"><div class="tank-fill ${isSafe ? "" : "warning"}" style="width:${Math.max(3, Math.min(100, pressure))}%"></div></div>
                 <span class="tank-value">${pressure}</span></div>`;
             }).join("")}</div>
