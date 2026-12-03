@@ -441,7 +441,7 @@
     const node = engine.getNodeAt(x, y);
     if (node) {
       engine.selectedId = node.id;
-      dragStart = { x: event.clientX, y: event.clientY, id: node.id };
+      dragStart = { x: event.clientX, y: event.clientY, id: node.id, pointerId: event.pointerId };
     } else dragStart = null;
   });
 
@@ -450,8 +450,8 @@
       dragStart = null;
       return;
     }
+    if (event.pointerId !== dragStart.pointerId) return;
     const moved = Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y) > 10;
-    const start = dragStart;
     dragStart = null;
     if (!moved) return;
     const destination = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
@@ -460,6 +460,10 @@
       ignoreNextCellClick = true;
       window.setTimeout(() => { ignoreNextCellClick = false; }, 0);
     }
+  });
+
+  document.addEventListener("pointercancel", event => {
+    if (dragStart && event.pointerId === dragStart.pointerId) dragStart = null;
   });
 
   function setupOcean() {
