@@ -265,8 +265,13 @@
     stopClock();
     if (!success) {
       audio.play("invalid");
-      showModal(`<div class="completion-mark">!</div><div class="eyebrow">Pressure breach</div><h2>A rail overloaded</h2>
-        <p>Three nodes on one rail can exceed the tank's safety limit. Recover the move and reroute the current, or restart the trial.</p>
+      const breaches = engine.pressures()
+        .map((pressure, index) => ({ rail: String.fromCharCode(65 + index), pressure }))
+        .filter(item => !engine.isSafePressure(item.pressure))
+        .map(item => `Rail ${item.rail}: ${item.pressure}`)
+        .join(" · ");
+      showModal(`<div class="completion-mark">!</div><div class="eyebrow">Pressure breach</div><h2>Tank safety limit exceeded</h2>
+        <p>${escapeHtml(breaches)}. Recover the move and reroute the current, or restart the trial.</p>
         <div class="modal-actions"><button class="button subtle" data-modal-action="levels">Leave trial</button>
         <button class="button" data-modal-action="retry">Restart</button><button class="button primary" data-modal-action="recover">Undo &amp; recover</button></div>`, "failure");
       return;
