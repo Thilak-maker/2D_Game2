@@ -32,7 +32,7 @@
   }
 
   function showCredits() {
-    showModal(`<div class="eyebrow">Abyssal Current // Credits</div><h2>Built for the deep</h2>
+    showModal(`<div class="eyebrow">CORAL MANOMETER // Credits</div><h2>Built for the deep</h2>
       <p>An original underwater puzzle about careful routing, shifting pressure, and timing a living reef.</p>
       <p><b>Design &amp; engineering</b><br>Thilak-maker · Vanilla JavaScript, HTML Canvas, CSS, and Web Audio API</p>
       <p><b>Visuals &amp; sound</b><br>Procedural reef atmosphere and synthesized sonar tones. No third-party game assets.</p>
@@ -56,9 +56,9 @@
 
   function header() {
     return `<header class="topbar">
-      <a class="brand" href="#" data-action="home" aria-label="Abyssal Current home">
+      <a class="brand" href="#" data-action="home" aria-label="CORAL MANOMETER home">
         <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span class="brand-name">ABYSSAL CURRENT<span>REEF SYSTEMS // 07</span></span>
+        <span class="brand-name">CORAL MANOMETER<span>REEF SYSTEMS // 07</span></span>
       </a>
       <div class="header-right"><span class="header-status"><i class="status-light"></i>ALL SYSTEMS NOMINAL</span>
         <button class="icon-button" data-action="settings" aria-label="Settings" title="Settings">⚙</button>
@@ -73,7 +73,7 @@
     app.innerHTML = `${header()}<section class="main-content">
       <div class="hero">
         <div class="eyebrow">A deep-sea pressure puzzle</div>
-        <h1>ABYSSAL<span>CURRENT</span></h1>
+        <h1>CORAL<span>MANOMETER</span></h1>
         <p class="hero-copy">The reef's pressure network is drifting out of balance. Read the currents, route each charge, and keep the tanks breathing.</p>
         <div class="button-row">
           <button class="button primary" data-action="play">Begin descent <span aria-hidden="true">↗</span></button>
