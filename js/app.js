@@ -157,9 +157,12 @@
           <section class="panel-section"><div class="panel-label">Tank pressure // rail</div>
             <div class="tank-list">${pressures.map((pressure, index) => {
               const isSafe = pressure >= targetLow && pressure <= targetHigh;
+              const isCritical = !engine.isSafePressure(pressure);
+              const state = isCritical ? "CRITICAL" : isSafe ? "STABLE" : "WARNING";
+              const stateClass = isCritical ? "critical" : isSafe ? "stable" : "warning";
               return `<div class="tank-row"><span class="tank-name">TANK ${String.fromCharCode(65 + index)}</span>
-                <div class="tank-track" aria-label="Rail ${String.fromCharCode(65 + index)} pressure ${pressure}"><div class="tank-fill ${isSafe ? "" : "warning"}" style="width:${Math.max(3, Math.min(100, pressure))}%"></div></div>
-                <span class="tank-value">${pressure}</span></div>`;
+                <div class="tank-track" role="img" aria-label="Rail ${String.fromCharCode(65 + index)} pressure ${pressure}, ${state.toLowerCase()}"><div class="tank-fill ${stateClass}" style="width:${Math.max(3, Math.min(100, pressure))}%"></div></div>
+                <span class="tank-value ${stateClass}">${pressure}<small>${state}</small></span></div>`;
             }).join("")}</div>
             <p class="objective">Balance every tank into <b>${targetLow}–${targetHigh}</b>. Charge 1 pulls pressure down; charge 3 pushes it up. Three nodes overload a rail.</p>
           </section>

@@ -156,7 +156,11 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan);
 .tank-track { height: 5px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; }
 .tank-fill { height: 100%; width: 50%; border-radius: inherit; background: linear-gradient(90deg, #39bbaa, #9dffda); transition: width .3s ease, background .3s ease; }
 .tank-fill.warning { background: linear-gradient(90deg, #e0a258, #ff927f); }
-.tank-value { width: 25px; text-align: right; color: var(--ink); }
+.tank-fill.critical { background: linear-gradient(90deg, #f34d63, #ff9a87); }
+.tank-value { min-width: 34px; text-align: right; color: var(--ink); }
+.tank-value small { display: block; margin-top: 3px; font-size: 7px; color: var(--muted); }
+.tank-value.warning small { color: var(--gold); }
+.tank-value.critical small { color: var(--coral); }
 .objective { color: #b1c8c8; font-size: 10px; line-height: 1.7; margin: 10px 0 0; }
 .objective b { color: var(--cyan); font-weight: 600; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
